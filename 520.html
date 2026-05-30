@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPU e Armazenamento | EF05CO05</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito Sans',sans-serif;background:#FFF7ED;min-height:100vh;display:flex;flex-direction:column}
+
+.tela{display:none;flex-direction:column;flex:1}
+.tela.ativa{display:flex}
+
+.header{background:#7C2D12;color:white;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.header-title{font-family:'Nunito',sans-serif;font-size:19px;font-weight:900}
+.header-sub{font-size:12px;color:#FED7AA;margin-top:2px}
+.header-badge{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#FED7AA;text-transform:uppercase;margin-bottom:2px}
+
+.steps{display:flex;gap:5px;flex-shrink:0}
+.sd{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);font-size:10px;font-weight:700;color:rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;transition:all .3s}
+.sd.done{background:#EA580C;border-color:#EA580C;color:white}
+.sd.active{background:#FB923C;border-color:#FED7AA;color:white}
+
+.content{flex:1;overflow-y:auto;padding:20px 18px 32px}
+
+.card{background:white;border-radius:16px;box-shadow:0 2px 14px rgba(124,45,18,.08);padding:20px;margin-bottom:16px}
+.ctitle{font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;margin-bottom:12px}
+
+.hero{background:#7C2D12;color:white;border-radius:18px;padding:26px 22px;margin-bottom:18px;text-align:center}
+.hero-ico{font-size:46px;margin-bottom:8px}
+.hero h2{font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;margin-bottom:8px}
+.hero p{font-size:13px;line-height:1.65;color:#FED7AA;max-width:440px;margin:0 auto}
+
+.cpu-box{background:#7C2D12;border-radius:14px;padding:18px 20px;color:white;margin-bottom:16px}
+.cpu-title{font-family:'Nunito',sans-serif;font-weight:900;font-size:16px;margin-bottom:12px}
+.cpu-lista{display:flex;flex-direction:column;gap:8px}
+.cpu-item{display:flex;align-items:flex-start;gap:10px}
+.cpu-dot{width:8px;height:8px;border-radius:50%;background:#FB923C;flex-shrink:0;margin-top:5px}
+.cpu-txt{font-size:13px;color:#FED7AA;line-height:1.5}
+
+.tw{overflow-x:auto;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:#7C2D12;color:white;font-family:'Nunito',sans-serif;font-weight:800;padding:10px 12px;text-align:left}
+tbody tr:nth-child(even){background:#FFF7ED}
+tbody tr:nth-child(odd){background:white}
+tbody td{padding:9px 12px;color:#1E293B;border-bottom:1px solid #FED7AA;line-height:1.4}
+tbody td:first-child{font-weight:800;color:#7C2D12}
+.tipo-ico{font-size:16px;margin-right:4px}
+
+.fluxo{display:flex;align-items:stretch;gap:0;margin-bottom:16px;border-radius:12px;overflow:hidden}
+.fl-item{flex:1;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.fl-ico{font-size:22px}
+.fl-nome{font-family:'Nunito',sans-serif;font-weight:800;font-size:11px;color:white}
+.fl-ex{font-size:10px;line-height:1.3;opacity:.85;color:white}
+.fl-seta{display:flex;align-items:center;justify-content:center;background:#FFF7ED;padding:0 4px}
+.fl-seta span{font-size:18px;color:#EA580C;font-weight:700}
+
+.btn-pr{width:100%;padding:13px;background:#f5e11f;color:white;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-pr:hover{background:#C2410C;transform:translateY(-1px)}
+.btn-pr:active{transform:translateY(0)}
+
+.ah{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.an{width:33px;height:33px;border-radius:50%;background:#EA580C;color:white;font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.at{font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:#7C2D12}
+.as{font-size:12px;color:#64748B}
+
+/* ═══ QUIZ — opções resetáveis ═══ */
+.opc{background:#FFF7ED;border:2px solid #FED7AA;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:600;color:#1E293B;text-align:left;transition:all .18s;font-family:'Nunito Sans',sans-serif;width:100%;margin-bottom:7px}
+.opc:hover:not(:disabled):not(.ok):not(.err){border-color:#EA580C;background:#FFEDD5;color:#7C2D12}
+.opc.ok{background:#DCFCE7;border-color:#16A34A;color:#14532D}
+.opc.err{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}
+.opc.sel{border-color:#EA580C;background:#FFEDD5;color:#7C2D12;font-weight:700}
+/* Após confirmar, bloqueia */
+.opc:disabled{cursor:not-allowed}
+.fbk{margin-top:6px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;display:none}
+.fbk.ok{background:#DCFCE7;color:#14532D}
+.fbk.err{background:#FEE2E2;color:#7F1D1D}
+
+/* botão confirmar por questão */
+.btn-conf{background:#EA580C;color:white;border:none;border-radius:8px;padding:7px 16px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;margin-top:4px;display:none}
+.btn-conf:hover{background:#C2410C}
+
+.pgw{background:#FED7AA;border-radius:99px;height:7px;overflow:hidden;margin:10px 0 4px}
+.pgf{height:100%;background:#EA580C;border-radius:99px;transition:width .4s}
+
+/* ═══ DRAG v2 — chips removíveis ═══ */
+.dpool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:12px;background:#FFF7ED;border-radius:10px;border:2px dashed #FCA974;min-height:46px}
+.dchip{background:white;border:2px solid #EA580C;color:#7C2D12;border-radius:8px;padding:6px 13px;font-weight:700;font-size:12px;cursor:grab;user-select:none;transition:all .18s;display:flex;align-items:center;gap:6px;box-shadow:0 1px 4px rgba(234,88,12,.1)}
+.dchip:active{cursor:grabbing}
+.dchip:hover{background:#FFEDD5;transform:scale(1.03)}
+.dchip.oculto{display:none}
+.dchip span{pointer-events:none}
+
+/* imagens na fase 2 */
+.dchip img{width:32px;height:32px;object-fit:contain;border-radius:4px;pointer-events:none}
+.dchip.com-img{flex-direction:column;align-items:center;padding:8px 10px;min-width:80px;text-align:center;gap:4px}
+.dchip.com-img span{font-size:11px;line-height:1.3}
+
+.zgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dz{background:#FFF7ED;border:2px dashed #FCA974;border-radius:12px;min-height:90px;padding:10px;transition:all .2s}
+.dz.over{border-color:#EA580C;background:#FFEDD5}
+.dz.ok2{border-color:#16A34A;background:#DCFCE7;border-style:solid}
+.dz.err2{border-color:#DC2626;background:#FEE2E2;border-style:solid}
+.zt{font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;margin-bottom:6px}
+.zitens{display:flex;flex-wrap:wrap;gap:5px}
+
+/* tag removível dentro da zona */
+.ztag{display:inline-flex;align-items:center;gap:4px;background:white;border:1.5px solid #FCA974;border-radius:6px;padding:3px 6px 3px 9px;font-size:11px;font-weight:700;color:#7C2D12;cursor:default}
+.ztag .rm{cursor:pointer;color:#EA580C;font-weight:900;font-size:13px;line-height:1;padding:0 2px;border:none;background:transparent}
+.ztag .rm:hover{color:#C2410C}
+.ztag.ok{background:#DCFCE7;border-color:#16A34A;color:#14532D}
+.ztag.err{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}
+.ztag.ok .rm,.ztag.err .rm{display:none}
+/* tag com imagem dentro da zona */
+.ztag.com-img-tag{flex-direction:column;align-items:center;padding:6px 8px;min-width:72px;text-align:center}
+.ztag.com-img-tag img{width:30px;height:30px;object-fit:contain;border-radius:3px}
+
+/* ═══ COMPLETE FRASES ═══ */
+.banco{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.pb{background:#FFF7ED;border:2px solid #EA580C;color:#7C2D12;border-radius:7px;padding:5px 12px;font-family:'Nunito',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:all .18s}
+.pb:hover:not(:disabled){background:#FFEDD5}
+.pb.sel{outline:3px solid #C2410C;outline-offset:1px}
+.pb.usada{opacity:.3;cursor:not-allowed}
+.fln{font-size:14px;line-height:2.8;color:#1E293B}
+.lac{display:inline-block;border-bottom:2.5px solid #EA580C;min-width:100px;margin:0 4px;font-weight:700;color:#7C2D12;text-align:center;cursor:pointer;border-radius:4px;padding:0 4px;transition:all .18s;position:relative}
+.lac:not([data-p]):hover{background:#FFF7ED}
+/* lacuna preenchida mas não verificada: clicável para remover */
+.lac[data-p]:not(.certa):not(.errada){border-color:#C2410C;background:#FFEDD5;cursor:pointer}
+.lac[data-p]:not(.certa):not(.errada):hover{background:#FED7AA}
+.lac.certa{border-color:#16A34A;color:#14532D;background:#DCFCE7;cursor:default}
+.lac.errada{border-color:#DC2626;color:#7F1D1D;background:#FEE2E2;cursor:default}
+
+/* ═══ V/F ═══ */
+.vfi{margin-bottom:14px}
+.vfa{font-size:13px;font-weight:600;color:#1E293B;margin-bottom:7px;line-height:1.5}
+.vfb{display:flex;gap:7px}
+.vfbt{padding:7px 16px;border-radius:7px;border:2px solid;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer;transition:all .18s}
+.vfbt.v{border-color:#16A34A;color:#14532D;background:white}
+.vfbt.f{border-color:#DC2626;color:#7F1D1D;background:white}
+.vfbt.v:hover:not(:disabled){background:#DCFCE7}
+.vfbt.f:hover:not(:disabled){background:#FEE2E2}
+.vfbt:disabled{cursor:not-allowed;opacity:.7}
+/* selecionado mas não confirmado */
+.vfbt.v.sel-btn{background:#DCFCE7;font-weight:900}
+.vfbt.f.sel-btn{background:#FEE2E2;font-weight:900}
+.vffb{font-size:12px;font-weight:700;margin-top:5px}
+
+/* botão confirmar VF */
+.btn-conf-vf{background:#EA580C;color:white;border:none;border-radius:8px;padding:6px 14px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;margin-top:6px;display:none}
+.btn-conf-vf:hover{background:#C2410C}
+
+/* ═══ FLUXO INTERATIVO ═══ */
+.fluxo-int{display:flex;flex-direction:column;gap:12px}
+.fluxo-step{display:flex;align-items:center;gap:10px}
+.fluxo-lbl{border-radius:10px;padding:8px 14px;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;color:white;min-width:130px;text-align:center;flex-shrink:0}
+.fluxo-sel{border:2px solid #FCA974;border-radius:10px;padding:8px 12px;font-family:'Nunito Sans',sans-serif;font-size:13px;font-weight:600;flex:1;background:white;cursor:pointer;color:#1E293B;transition:all .2s}
+.fluxo-sel:focus{outline:none;border-color:#EA580C}
+.fluxo-sel.ok{border-color:#16A34A;background:#DCFCE7;color:#14532D}
+.fluxo-sel.err{border-color:#DC2626;background:#FEE2E2;color:#7F1D1D}
+.fluxo-seta-down{text-align:center;font-size:18px;color:#FCA974;font-weight:700;margin:-4px 0}
+
+/* ═══ RESULTADO ═══ */
+.nr{width:108px;height:108px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px;border:5px solid}
+.nn{font-family:'Nunito',sans-serif;font-size:36px;font-weight:900;line-height:1}
+.nm{font-size:12px;font-weight:700;margin-top:2px}
+.nA{border-color:#16A34A;background:#DCFCE7;color:#14532D}
+.nB{border-color:#2563EB;background:#DBEAFE;color:#1E3A8A}
+.nC{border-color:#F59E0B;background:#FEF3C7;color:#78350F}
+.nD{border-color:#DC2626;background:#FEE2E2;color:#7F1D1D}
+.rev-box{background:#FFF7ED;border:2px solid #FED7AA;border-radius:14px;padding:16px;margin-bottom:14px}
+.rev-titulo{font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#7C2D12;margin-bottom:10px}
+.rev-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:13px;color:#92400E;line-height:1.5}
+.rev-item:last-child{margin-bottom:0}
+.rev-dot{width:8px;height:8px;border-radius:50%;background:#F59E0B;flex-shrink:0;margin-top:5px}
+.btn-ref{width:100%;padding:13px;background:white;color:#7C2D12;border:2.5px solid #EA580C;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.btn-ref:hover{background:#FFF7ED}
+
+/* HINT */
+.hint{font-size:11px;color:#92400E;background:#FEF3C7;border-radius:6px;padding:5px 10px;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+
+footer{background:#7C2D12;color:#FED7AA;text-align:center;padding:10px 16px;font-size:12px;flex-shrink:0}
+footer strong{color:white}
+
+@media(max-width:480px){
+  .zgrid{grid-template-columns:1fr}
+  .fluxo-step{flex-direction:column;align-items:stretch}
+  .fluxo-lbl{min-width:unset}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ TELA 1 — CONTEÚDO ══════════ -->
+<div class="tela ativa" id="t0">
+  <div class="header">
+    <div>
+      <div class="header-title">CPU e ARMAZENAMENTO</div>
+    </div>
+    <div class="steps" id="sp0"></div>
+  </div>
+  <div class="content">
+    <div class="hero">
+      <h2>CPU e ARMAZENAMENTO</h2>
+      <p>Depois de entender entrada e saída, vamos conhecer o que acontece <strong>dentro</strong> do computador: quem processa tudo e onde os dados ficam guardados.</p>
+    </div>
+
+    <div class="cpu-box">
+      <div class="cpu-title">⚙️ O Processador ou CPU (Central Processing Unit)</div>
+      <p style="font-size:13px;color:#eda68e;margin-bottom:12px">O processador é o <strong style="color:white">"cérebro"</strong> do computador. Ele é responsável por:</p>
+      <div class="cpu-lista">
+        <div class="cpu-item"><div class="cpu-dot"></div><div class="cpu-txt">Executar cálculos e operações matemáticas</div></div>
+        <div class="cpu-item"><div class="cpu-dot"></div><div class="cpu-txt">Tomar decisões lógicas ("se isso, então aquilo")</div></div>
+        <div class="cpu-item"><div class="cpu-dot"></div><div class="cpu-txt">Coordenar todos os outros componentes</div></div>
+        <div class="cpu-item"><div class="cpu-dot"></div><div class="cpu-txt">Processar cada clique, dígito e comando que você faz</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle" style="color:#7C2D12">💾 Armazenamento, local que guardamos as informações.</div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Tipo</th><th>O que é e para que serve</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tipo-ico">🧠</span>Memória RAM</td><td>Chip eletrônico de alta velocidade. Guarda temporariamente o que está aberto e apaga tudo ao desligar.</td></tr>
+            <tr><td><span class="tipo-ico">💿</span>HD (Hard Disk)</td><td>Disco magnético com peças mecânicas. Guarda arquivos permanentemente, porém é mais lento.</td></tr>
+            <tr><td><span class="tipo-ico">⚡</span>SSD</td><td>Chips eletrônicos sem peças móveis. Evolução do HD: mais rápido e resistente a impactos.</td></tr>
+            <tr><td><span class="tipo-ico">🔌</span>Pen Drive</td><td>Armazenamento portátil via USB. Fácil de carregar e usar em vários computadores.</td></tr>
+            <tr><td><span class="tipo-ico">💳</span>Cartão SD</td><td>Placa eletrônica pequena usada em câmeras, celulares e tablets.</td></tr>
+            <tr><td><span class="tipo-ico">☁️</span>Nuvem (Cloud)</td><td>Servidores de empresas (Google, etc.) que guardam seus arquivos pela internet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+       <button class="btn-pr" onclick="ir(1)">COMEÇAR ➜</button>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto | Disciplina: Informática</strong></footer>
+</div>
+
+<!-- ══════════ TELA 2 — QUIZ ══════════ -->
+<div class="tela" id="t1">
+  <div class="header">
+    <div><div class="header-badge">Atividade 1 de 5</div><div class="header-title">QUIZ</div><div class="header-sub">Escolha e confirme sua resposta</div></div>
+    <div class="steps" id="sp1"></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="ah"><div class="an">1</div><div><div class="at">Quiz — múltipla escolha</div><div class="as">6 perguntas · 1 pt cada</div></div></div>
+      <div class="hint">💡 Selecione uma opção e depois clique em <strong>Confirmar</strong>. Você pode mudar a opção antes de confirmar!</div>
+      <div id="qwrap"></div>
+      <div class="pgw"><div class="pgf" id="qpg" style="width:0%"></div></div>
+      <p id="qst" style="font-size:11px;color:#64748B;text-align:right;margin-top:3px">0 / 6 respondidas</p>
+      <button class="btn-pr" id="bqok" onclick="fimQ()" style="display:none;margin-top:12px">PRÓXIMA ATIVIDADE ➜</button>
+    </div>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto | Disciplina: Informática</strong></footer>
+</div>
+
+<!-- ══════════ TELA 3 — DRAG COM IMAGENS ══════════ -->
+<div class="tela" id="t2">
+  <div class="header">
+    <div><div class="header-badge">Atividade 2 de 5</div><div class="header-title">CLASSIFIQUE</div><div class="header-sub">CPU ou Armazenamento?</div></div>
+    <div class="steps" id="sp2"></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="ah"><div class="an">2</div><div><div class="at">Arraste para o grupo correto</div><div class="as">6 itens · 0,5 pt cada</div></div></div>
+      <div class="hint">💡 Arraste os cards para o grupo correto. Clique no <strong>✕</strong> do card na zona para devolvê-lo ao banco e trocar!</div>
+      <div class="dpool" id="dpool">
+        <!-- 1 CPU + 5 Armazenamento = 6 itens -->
+        <div class="dchip com-img" draggable="true" data-g="cpu" id="dp-cpu1" ondragstart="ds(event)">
+          <img src="https://fujiokadistribuidor.vteximg.com.br/arquivos/ids/381704" alt="Processador" onerror="this.style.display='none'">
+          <span>Processador</span>
+        </div>
+        <div class="dchip com-img" draggable="true" data-g="arm" id="dp-hd" ondragstart="ds(event)">
+          <img src="https://http2.mlstatic.com/D_NQ_NP_792019-MLB109281176822_042026-O.webp" alt="HD" onerror="this.style.display='none'">
+          <span>HD (Hard Disk)</span>
+        </div>
+        <div class="dchip com-img" draggable="true" data-g="arm" id="dp-nuvem" ondragstart="ds(event)">
+          <img src="https://cdn-icons-png.flaticon.com/512/4319/4319147.png" alt="Nuvem" onerror="this.style.display='none'">
+          <span>Serviço em Nuvem</span>
+        </div>
+        <div class="dchip com-img" draggable="true" data-g="arm" id="dp-ssd" ondragstart="ds(event)">
+          <img src="https://m.media-amazon.com/images/I/51xO-jHySlL._AC_UF894,1000_QL80_.jpg" alt="SSD" onerror="this.style.display='none'">
+          <span>SSD</span>
+        </div>
+        <div class="dchip com-img" draggable="true" data-g="arm" id="dp-pen" ondragstart="ds(event)">
+          <img src="https://m.media-amazon.com/images/I/41ajsKjg9EL._AC_UF894,1000_QL80_.jpg" alt="Pen Drive" onerror="this.style.display='none'">
+          <span>Pen Drive</span>
+        </div>
+        <div class="dchip com-img" draggable="true" data-g="arm" id="dp-sd" ondragstart="ds(event)">
+          <img src="https://s2-techtudo.glbimg.com/KG2dpGjtwBSU5cKHzn-9h05ckEQ=/0x0:1500x981/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2022/A/F/sFY34kRfAHyerCTBtkDA/kingston.jpg" alt="Cartão SD" onerror="this.style.display='none'">
+          <span>Cartão SD</span>
+        </div>
+      </div>
+      <div class="zgrid">
+        <div class="dz" id="z-cpu" ondragover="dov(event)" ondrop="ddp(event,'cpu')" ondragleave="dlv(event)">
+          <div class="zt" style="color:#7C2D12">⚙️ CPU (Processador)</div>
+          <div class="zitens" id="zi-cpu"></div>
+        </div>
+        <div class="dz" id="z-arm" ondragover="dov(event)" ondrop="ddp(event,'arm')" ondragleave="dlv(event)">
+          <div class="zt" style="color:#14532D">💾 Armazenamento</div>
+          <div class="zitens" id="zi-arm"></div>
+        </div>
+      </div>
+      <button class="btn-pr" id="bdok" onclick="verDrag()" style="display:none;margin-top:12px;background:#7C2D12">Verificar ✅</button>
+    </div>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto | Disciplina: Informática</strong></footer>
+</div>
+
+<!-- ══════════ TELA 4 — COMPLETE AS FRASES ══════════ -->
+<div class="tela" id="t3">
+  <div class="header">
+    <div><div class="header-badge">Atividade 3 de 5</div><div class="header-title">COMPLETE A FRASE</div><div class="header-sub">Selecione a palavra e clique na lacuna</div></div>
+    <div class="steps" id="sp3"></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="ah"><div class="an">3</div><div><div class="at">Banco de palavras</div><div class="as">6 lacunas · 0,5 pt cada</div></div></div>
+      <div class="hint">💡 Clique em uma palavra do banco, depois clique na lacuna. Para <strong>trocar uma resposta</strong>, clique na lacuna preenchida para devolver a palavra ao banco!</div>
+      <div class="banco" id="banco">
+        <button class="pb" data-p="CPU"           onclick="sp(this)">CPU</button>
+        <button class="pb" data-p="armazenamento" onclick="sp(this)">armazenamento</button>
+        <button class="pb" data-p="HD"            onclick="sp(this)">HD</button>
+        <button class="pb" data-p="SSD"           onclick="sp(this)">SSD</button>
+        <button class="pb" data-p="pen drive"     onclick="sp(this)">pen drive</button>
+        <button class="pb" data-p="processamento" onclick="sp(this)">processamento</button>
+      </div>
+      <div id="fwrap">
+        <div class="fln">1. A <span class="lac" data-r="CPU" onclick="pl(this)">________</span> é chamada de "cérebro" do computador pois processa todas as operações.</div><br>
+        <div class="fln">2. O <span class="lac" data-r="HD" onclick="pl(this)">________</span> é um disco magnético que guarda muitos dados a baixo custo.</div><br>
+        <div class="fln">3. O <span class="lac" data-r="SSD" onclick="pl(this)">________</span> é mais rápido que o HD e resistente a impactos.</div><br>
+        <div class="fln">4. O <span class="lac" data-r="pen drive" onclick="pl(this)">________</span> é um dispositivo de armazenamento portátil conectado via USB.</div><br>
+        <div class="fln">5. HD, SSD e pen drive são exemplos de dispositivos de <span class="lac" data-r="armazenamento" onclick="pl(this)">________</span>.</div><br>
+        <div class="fln">6. No fluxo do computador, após a entrada vem o <span class="lac" data-r="processamento" onclick="pl(this)">________</span>, feito pela CPU.</div>
+      </div>
+      <button class="btn-pr" id="bfok" onclick="verF()" style="display:none;margin-top:12px;background:#7C2D12">Verificar frases ✅</button>
+    </div>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto | Disciplina: Informática</strong></footer>
+</div>
+
+<!-- ══════════ TELA 5 — VERDADEIRO OU FALSO ══════════ -->
+<div class="tela" id="t4">
+  <div class="header">
+    <div><div class="header-badge">Atividade 4 de 5</div><div class="header-title">VERDADEIRO OU FALSO</div><div class="header-sub">Escolha e confirme com atenção</div></div>
+    <div class="steps" id="sp4"></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="ah"><div class="an" style="background:#831843">4</div><div><div class="at" style="color:#831843">Verdadeiro ou Falso?</div><div class="as">7 afirmações · 0,5 pt cada</div></div></div>
+      <div class="hint">💡 Selecione Verdadeiro ou Falso e depois clique em <strong>Confirmar</strong>. Você pode mudar antes de confirmar!</div>
+      <div id="vfwrap">
+        <div class="vfi" id="vf0"><div class="vfa">1. A CPU é responsável por mostrar as imagens na tela do monitor.</div><div class="vfb"><button class="vfbt v" onclick="svf(0,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(0,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf0" onclick="rv(0,false)">Confirmar ✓</button><div class="vffb" id="vff0" style="display:none"></div></div>
+        <div class="vfi" id="vf1"><div class="vfa">2. O SSD é mais rápido que o HD e mais resistente a impactos.</div><div class="vfb"><button class="vfbt v" onclick="svf(1,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(1,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf1" onclick="rv(1,true)">Confirmar ✓</button><div class="vffb" id="vff1" style="display:none"></div></div>
+        <div class="vfi" id="vf2"><div class="vfa">3. O pen drive é um dispositivo de processamento.</div><div class="vfb"><button class="vfbt v" onclick="svf(2,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(2,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf2" onclick="rv(2,false)">Confirmar ✓</button><div class="vffb" id="vff2" style="display:none"></div></div>
+        <div class="vfi" id="vf3"><div class="vfa">4. No fluxo do computador, após a entrada vem o processamento feito pela CPU.</div><div class="vfb"><button class="vfbt v" onclick="svf(3,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(3,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf3" onclick="rv(3,true)">Confirmar ✓</button><div class="vffb" id="vff3" style="display:none"></div></div>
+        <div class="vfi" id="vf4"><div class="vfa">5. O HD (Hard Disk) usa tecnologia magnética e é mais barato que o SSD.</div><div class="vfb"><button class="vfbt v" onclick="svf(4,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(4,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf4" onclick="rv(4,true)">Confirmar ✓</button><div class="vffb" id="vff4" style="display:none"></div></div>
+        <div class="vfi" id="vf5"><div class="vfa">6. A CPU coordena todos os outros componentes do computador.</div><div class="vfb"><button class="vfbt v" onclick="svf(5,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(5,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf5" onclick="rv(5,true)">Confirmar ✓</button><div class="vffb" id="vff5" style="display:none"></div></div>
+        <div class="vfi" id="vf6"><div class="vfa">7. O cartão de memória SD é usado principalmente em monitores para exibir imagens.</div><div class="vfb"><button class="vfbt v" onclick="svf(6,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(6,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf6" onclick="rv(6,false)">Confirmar ✓</button><div class="vffb" id="vff6" style="display:none"></div></div>
+      </div>
+      <div class="pgw" style="margin-top:14px"><div class="pgf" id="vfpg" style="width:0%"></div></div>
+      <p id="vfst" style="font-size:11px;color:#64748B;text-align:right;margin-top:3px">0 / 7 respondidas</p>
+      <button class="btn-pr" id="bvfok" onclick="fimVF()" style="display:none;margin-top:12px">PRÓXIMA ATIVIDADE ➜</button>
+    </div>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto | Disciplina: Informática</strong></footer>
+</div>
+
+<!-- ══════════ TELA 6 — MONTE O FLUXO ══════════ -->
+<div class="tela" id="t5">
+  <div class="header">
+    <div><div class="header-badge">Atividade 5 de 5</div><div class="header-title">MONTE O FLUXO</div><div class="header-sub">Escolha o componente correto para cada etapa</div></div>
+    <div class="steps" id="sp5"></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="ah"><div class="an" style="background:#14532D">5</div><div><div class="at" style="color:#14532D">Complete o fluxo do computador</div><div class="as">4 etapas · 0,5 pt cada</div></div></div>
+      <p style="font-size:13px;color:#475569;margin-bottom:14px">Selecione o componente correto para cada etapa. Você pode alterar a qualquer momento antes de verificar!</p>
+      <div class="fluxo-int">
+        <div class="fluxo-step"><div class="fluxo-lbl" style="background:#1D4ED8">📥 ENTRADA</div><select class="fluxo-sel" id="fs0" data-c="teclado"><option value="">— escolha —</option><option value="teclado">Teclado</option><option value="monitor">Monitor</option><option value="hd">HD</option><option value="cpu">CPU</option></select></div>
+        <div class="fluxo-seta-down">↓</div>
+        <div class="fluxo-step"><div class="fluxo-lbl" style="background:#7C2D12">⚙️ PROCESSAMENTO</div><select class="fluxo-sel" id="fs1" data-c="cpu"><option value="">— escolha —</option><option value="cpu">CPU (Processador)</option><option value="mouse">Mouse</option><option value="pen-drive">Pen Drive</option><option value="impressora">Impressora</option></select></div>
+        <div class="fluxo-seta-down">↓</div>
+        <div class="fluxo-step"><div class="fluxo-lbl" style="background:#831843">📤 SAÍDA</div><select class="fluxo-sel" id="fs2" data-c="monitor"><option value="">— escolha —</option><option value="teclado">Teclado</option><option value="ssd">SSD</option><option value="monitor">Monitor</option><option value="microfone">Microfone</option></select></div>
+        <div class="fluxo-seta-down">↓</div>
+        <div class="fluxo-step"><div class="fluxo-lbl" style="background:#14532D">💾 ARMAZENAMENTO</div><select class="fluxo-sel" id="fs3" data-c="hd"><option value="">— escolha —</option><option value="monitor">Monitor</option><option value="hd">HD (Disco Rígido)</option><option value="camera">Câmera</option><option value="cpu">CPU</option></select></div>
+      </div>
+      <div class="pgw" style="margin-top:16px"><div class="pgf" id="flpg" style="width:0%"></div></div>
+      <p id="flst" style="font-size:11px;color:#64748B;text-align:right;margin-top:3px">0 / 4 selecionados</p>
+      <button class="btn-pr" id="bflok" onclick="verFluxo()" style="display:none;margin-top:12px;background:#14532D">Verificar fluxo ✅</button>
+    </div>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto | Disciplina: Informática</strong></footer>
+</div>
+
+<!-- ══════════ TELA 7 — RESULTADO ══════════ -->
+<div class="tela" id="t6">
+  <div class="header">
+    <div><div class="header-badge">Resultado Final · Aula 3</div><div class="header-title">SEU DESEMPENHO</div><div class="header-sub">CPU e Armazenamento</div></div>
+    <div class="steps" id="sp6"></div>
+  </div>
+  <div class="content">
+    <div class="card" style="text-align:center;padding:28px 20px">
+      <div class="nr" id="nring"><span class="nn" id="nnota">—</span><span class="nm">/10</span></div>
+      <h2 style="font-family:'Nunito',sans-serif;font-size:21px;font-weight:900;margin-bottom:8px" id="rtit"></h2>
+      <p style="font-size:13px;color:#64748B;line-height:1.65" id="rsub"></p>
+    </div>
+    <div id="crev" class="rev-box" style="display:none">
+      <div class="rev-titulo">📌 Para melhorar, revise:</div>
+      <div id="ritens"></div>
+    </div>
+    <button class="btn-ref" onclick="location.reload()">🔄 Refazer a atividade</button>
+    <button class="btn-pr" onclick="ir(0)" style="background:#7C2D12">📖 Rever o conteúdo</button>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto | Disciplina: Informática</strong></footer>
+</div>
+
+<script>
+// ══ ESTADO ══
+const E={qAc:0,qTot:6,qResp:0,dAc:0,dTot:6,dCt:0,fAc:0,fTot:6,fPr:0,vfAc:0,vfTot:7,vfResp:0,flAc:0,flTot:4,flResp:0};
+
+// ══ NAVEGAÇÃO ══
+function ir(n){
+  document.querySelectorAll('.tela').forEach((t,i)=>t.classList.toggle('ativa',i===n));
+  for(let i=0;i<=6;i++){
+    const el=document.getElementById('sp'+i);
+    if(!el) return;
+    el.innerHTML=[...Array(7)].map((_,j)=>`<div class="sd ${j<n?'done':j===n?'active':''}">${j+1}</div>`).join('');
+  }
+  window.scrollTo(0,0);
+}
+
+// ══ QUIZ — seleção + confirmar + pode trocar ══
+const QS=[
+  {t:'O que é a CPU?',ops:['Dispositivo de armazenamento','O "cérebro" do computador que processa todas as operações','Dispositivo de saída que exibe imagens','Tipo de memória portátil'],c:1,exp:'CPU é o processador — o "cérebro" que executa todas as operações.'},
+  {t:'Qual a principal diferença entre HD e SSD?',ops:['O HD é portátil e o SSD fica fixo','O SSD é mais rápido e resistente que o HD','O HD guarda mais arquivos que qualquer SSD','São idênticos, apenas têm nomes diferentes'],c:1,exp:'O SSD usa memória de estado sólido: muito mais rápido e resistente que o HD magnético.'},
+  {t:'Um pen drive é um dispositivo de:',ops:['Processamento','Entrada','Armazenamento portátil','Saída'],c:2,exp:'O pen drive armazena dados e pode ser levado para qualquer lugar.'},
+  {t:'Qual é a ordem correta do fluxo do computador?',ops:['Saída → Entrada → CPU → Armazenamento','Entrada → CPU → Saída → Armazenamento','CPU → Entrada → Armazenamento → Saída','Armazenamento → CPU → Entrada → Saída'],c:1,exp:'O fluxo sempre segue: Entrada → Processamento (CPU) → Saída → Armazenamento.'},
+  {t:'Qual componente coordena todos os outros componentes do computador?',ops:['HD','Monitor','CPU','SSD'],c:2,exp:'A CPU coordena todos os componentes e processa cada instrução do sistema.'},
+  {t:'Qual tipo de armazenamento é indicado para câmeras e celulares por ser compacto?',ops:['HD externo','CD/DVD','SSD interno','Cartão de memória SD'],c:3,exp:'O cartão SD é compacto e foi projetado para câmeras, celulares e drones.'},
+];
+const qSel={}; // {qi: oi}
+
+function initQ(){
+  document.getElementById('qwrap').innerHTML=QS.map((q,i)=>`
+    <div id="qb${i}" style="margin-bottom:18px">
+      <p style="font-weight:700;font-size:14px;color:#1E293B;margin-bottom:8px;line-height:1.5">${i+1}. ${q.t}</p>
+      <div>${q.ops.map((o,oi)=>`<button class="opc" id="qo${i}_${oi}" onclick="selQ(${i},${oi})">${o}</button>`).join('')}</div>
+      <button class="btn-conf" id="qcf${i}" onclick="confQ(${i})">Confirmar ✓</button>
+      <div class="fbk" id="qf${i}"></div>
+    </div>`).join('');
+}
+
+function selQ(qi,oi){
+  const blk=document.getElementById('qb'+qi);
+  if(blk.dataset.r) return; // já confirmada
+  // limpa seleção anterior
+  QS[qi].ops.forEach((_,j)=>document.getElementById(`qo${qi}_${j}`).classList.remove('sel'));
+  document.getElementById(`qo${qi}_${oi}`).classList.add('sel');
+  qSel[qi]=oi;
+  document.getElementById('qcf'+qi).style.display='inline-block';
+}
+
+function confQ(qi){
+  const blk=document.getElementById('qb'+qi);
+  if(blk.dataset.r) return;
+  if(qSel[qi]===undefined) return;
+  blk.dataset.r='1';
+  const oi=qSel[qi];
+  const ok=oi===QS[qi].c;
+  QS[qi].ops.forEach((_,j)=>{
+    const b=document.getElementById(`qo${qi}_${j}`);
+    b.disabled=true; b.classList.remove('sel');
+  });
+  document.getElementById(`qo${qi}_${oi}`).classList.add(ok?'ok':'err');
+  if(!ok) document.getElementById(`qo${qi}_${QS[qi].c}`).classList.add('ok');
+  document.getElementById('qcf'+qi).style.display='none';
+  const fb=document.getElementById('qf'+qi);
+  fb.style.display='block'; fb.className='fbk '+(ok?'ok':'err');
+  fb.textContent=(ok?'✅ Correto! ':'❌ Incorreto. ')+QS[qi].exp;
+  if(ok) E.qAc++;
+  E.qResp++;
+  document.getElementById('qpg').style.width=(E.qResp/6*100)+'%';
+  document.getElementById('qst').textContent=E.qResp+' / 6 respondidas';
+  if(E.qResp===6) document.getElementById('bqok').style.display='flex';
+}
+function fimQ(){ir(2);}
+
+// ══ DRAG — chips com imagem, tags removíveis ══
+let dId=null;
+const dState={}; // {chipId: zona}
+
+function ds(e){
+  const chip=e.currentTarget||e.target.closest('.dchip');
+  if(chip.classList.contains('oculto')) return;
+  dId=chip.id;
+  chip.style.opacity='.4';
+}
+function dov(e){e.preventDefault();e.currentTarget.classList.add('over')}
+function dlv(e){e.currentTarget.classList.remove('over')}
+
+function ddp(e,g){
+  e.preventDefault();e.currentTarget.classList.remove('over');
+  if(!dId) return;
+  const chip=document.getElementById(dId);
+  if(!chip||chip.classList.contains('oculto')){dId=null;return;}
+  chip.style.opacity='1';
+
+  // Remove de zona anterior se já estava em alguma
+  if(dState[dId]){
+    const old=dState[dId];
+    const existing=document.querySelector(`#zi-${old} [data-cid="${dId}"]`);
+    if(existing) existing.remove();
+  }
+
+  dState[dId]=g;
+  chip.classList.add('oculto');
+
+  // Cria tag removível na zona
+  const img=chip.querySelector('img');
+  const txt=chip.querySelector('span').textContent;
+  const tag=document.createElement('div');
+  tag.className='ztag com-img-tag';
+  tag.dataset.cid=dId;
+  tag.dataset.cg=chip.dataset.g;
+  tag.innerHTML=`${img?`<img src="${img.src}" alt="" style="width:28px;height:28px;object-fit:contain">`:''}<span style="font-size:10px;font-weight:700">${txt}</span><button class="rm" onclick="devolver('${dId}')" title="Remover">✕</button>`;
+  document.getElementById('zi-'+g).appendChild(tag);
+
+  dId=null;
+
+  // Conta total colocados (zonas, não piscina)
+  const tot=Object.keys(dState).length;
+  if(tot===6) document.getElementById('bdok').style.display='flex';
+}
+
+function devolver(cid){
+  // Só permite se não verificado ainda
+  const tag=document.querySelector(`[data-cid="${cid}"]`);
+  if(!tag||tag.classList.contains('ok')||tag.classList.contains('err')) return;
+  tag.remove();
+  delete dState[cid];
+  const chip=document.getElementById(cid);
+  chip.classList.remove('oculto');
+  // Esconde botão verificar se não estiver mais tudo colocado
+  if(Object.keys(dState).length<6) document.getElementById('bdok').style.display='none';
+}
+
+function verDrag(){
+  let ac=0;
+  document.querySelectorAll('.ztag').forEach(t=>{
+    if(t.dataset.cg===dState[t.dataset.cid]){ac++;t.classList.add('ok');}
+    else t.classList.add('err');
+    // Remove botão de troca após verificar
+    const rm=t.querySelector('.rm');
+    if(rm) rm.style.display='none';
+  });
+  // Devolver chips errados para a piscina (visual)
+  E.dAc=ac;
+  const b=document.getElementById('bdok');
+  b.textContent='PRÓXIMA ATIVIDADE ➜'; b.onclick=()=>ir(3);
+}
+
+// ══ FRASES — lacunas removíveis ══
+let psel=null;
+
+function sp(btn){
+  if(btn.classList.contains('usada')) return;
+  document.querySelectorAll('.pb').forEach(b=>b.classList.remove('sel'));
+  if(psel===btn.dataset.p){psel=null;return;} // toggle off
+  psel=btn.dataset.p; btn.classList.add('sel');
+}
+
+function pl(lac){
+  // Se lacuna já verificada, não faz nada
+  if(lac.classList.contains('certa')||lac.classList.contains('errada')) return;
+
+  // Se lacuna já preenchida e não verificada → devolver palavra ao banco
+  if(lac.dataset.p){
+    const palavra=lac.dataset.d;
+    lac.dataset.p=''; lac.dataset.d='';
+    lac.textContent='________';
+    // reabilitar botão do banco
+    document.querySelectorAll('.pb').forEach(b=>{
+      if(b.dataset.p===palavra){b.classList.remove('usada');b.disabled=false;}
+    });
+    E.fPr--;
+    if(E.fPr<6) document.getElementById('bfok').style.display='none';
+    return;
+  }
+
+  // Colocar palavra na lacuna
+  if(!psel) return;
+  lac.dataset.p='1'; lac.dataset.d=psel;
+  lac.textContent=psel;
+  document.querySelectorAll('.pb').forEach(b=>{
+    if(b.dataset.p===psel){b.classList.add('usada');b.disabled=true;b.classList.remove('sel');}
+  });
+  psel=null; E.fPr++;
+  if(E.fPr===6) document.getElementById('bfok').style.display='flex';
+}
+
+function verF(){
+  let ac=0;
+  document.querySelectorAll('.lac[data-p="1"]').forEach(l=>{
+    if(l.dataset.d===l.dataset.r){ac++;l.classList.add('certa');}
+    else l.classList.add('errada');
+  });
+  E.fAc=ac;
+  const b=document.getElementById('bfok');
+  b.textContent='PRÓXIMA ATIVIDADE ➜'; b.onclick=()=>ir(4);
+}
+
+// ══ V/F — selecionar + confirmar + pode trocar ══
+const vfSel={}; // {i: bool}
+
+function svf(i,v){
+  const el=document.getElementById('vf'+i);
+  if(el.dataset.r) return;
+  vfSel[i]=v;
+  el.querySelectorAll('.vfbt').forEach(b=>b.classList.remove('sel-btn'));
+  el.querySelectorAll('.vfbt')[v?0:1].classList.add('sel-btn');
+  document.getElementById('cf'+i).style.display='inline-block';
+}
+
+function rv(i,correto){
+  const el=document.getElementById('vf'+i);
+  if(el.dataset.r) return;
+  if(vfSel[i]===undefined) return;
+  el.dataset.r='1';
+  const clicouV=vfSel[i];
+  el.querySelectorAll('.vfbt').forEach(b=>{b.disabled=true;b.classList.remove('sel-btn');});
+  document.getElementById('cf'+i).style.display='none';
+  const ok=(clicouV&&correto)||(!clicouV&&!correto);
+  const fb=document.getElementById('vff'+i);
+  fb.style.display='block';
+  fb.style.color=ok?'#14532D':'#7F1D1D';
+  fb.textContent=ok?'✅ Correto!':'❌ Incorreto. Resposta: '+(correto?'Verdadeiro':'Falso')+'.';
+  if(ok) E.vfAc++;
+  E.vfResp++;
+  document.getElementById('vfpg').style.width=(E.vfResp/7*100)+'%';
+  document.getElementById('vfst').textContent=E.vfResp+' / 7 respondidas';
+  if(E.vfResp===7) setTimeout(()=>document.getElementById('bvfok').style.display='flex',300);
+}
+function fimVF(){ir(5);}
+
+// ══ FLUXO — select livre para alterar ══
+document.addEventListener('DOMContentLoaded',()=>{
+  ['fs0','fs1','fs2','fs3'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(sel) sel.addEventListener('change',()=>{
+      const filled=[...document.querySelectorAll('.fluxo-sel')].filter(s=>s.value!=='').length;
+      document.getElementById('flpg').style.width=(filled/4*100)+'%';
+      document.getElementById('flst').textContent=filled+' / 4 selecionados';
+      document.getElementById('bflok').style.display=filled===4?'flex':'none';
+    });
+  });
+});
+
+function verFluxo(){
+  let ac=0;
+  ['fs0','fs1','fs2','fs3'].forEach(id=>{
+    const sel=document.getElementById(id);
+    sel.disabled=true;
+    if(sel.value===sel.dataset.c){ac++;sel.classList.add('ok');}
+    else sel.classList.add('err');
+  });
+  E.flAc=ac;
+  const b=document.getElementById('bflok');
+  b.textContent='VER RESULTADO FINAL 🏆'; b.onclick=()=>{calcNota();ir(6);};
+}
+
+// ══ RESULTADO ══
+function calcNota(){
+  const qp=(E.qAc/6)*6, dp=(E.dAc/6)*2, fp=(E.fAc/6)*1.5, vfp=(E.vfAc/7)*0.5, flp=(E.flAc/4)*0.5;
+  const nota=Math.round(Math.min(10,qp+dp+fp+vfp+flp)*10)/10;
+  document.getElementById('nnota').textContent=nota.toFixed(1).replace('.',',');
+  const ring=document.getElementById('nring'),tit=document.getElementById('rtit'),sub=document.getElementById('rsub');
+  if(nota>=9){ring.className='nr nA';tit.textContent='🏆 Excelente! Você dominou o conteúdo!';sub.textContent='Parabéns! Você entendeu muito bem a CPU, os tipos de armazenamento e o fluxo do computador.';}
+  else if(nota>=7){ring.className='nr nB';tit.textContent='⭐ Muito bom! Ótimo aprendizado!';sub.textContent='Você compreendeu bem o conteúdo. Revise os pontos em que errou para ter domínio completo.';}
+  else if(nota>=5){ring.className='nr nC';tit.textContent='💪 Bom! Continue se esforçando.';sub.textContent='Você entendeu parte do conteúdo. Releia o resumo e tente novamente!';}
+  else{ring.className='nr nD';tit.textContent='📚 Vamos praticar mais!';sub.textContent='Volte ao conteúdo com calma e tente novamente. Você consegue!';}
+  if(nota<7){
+    document.getElementById('crev').style.display='block';
+    const itens=[];
+    if(E.qAc<4) itens.push('No <strong>quiz</strong>, revise as funções da CPU e os tipos de armazenamento.');
+    if(E.dAc<6) itens.push('Na atividade de <strong>classificar</strong>, pratique separar CPU de armazenamento.');
+    if(E.fAc<4) itens.push('Nas <strong>frases</strong>, releia a tabela de armazenamento.');
+    if(E.vfAc<4) itens.push('No <strong>Verdadeiro/Falso</strong>, preste atenção nas diferenças HD × SSD.');
+    if(E.flAc<3) itens.push('No <strong>fluxo</strong>, memorize: Entrada → CPU → Saída → Armazenamento.');
+    document.getElementById('ritens').innerHTML=itens.map(i=>`<div class="rev-item"><div class="rev-dot"></div><div>${i}</div></div>`).join('');
+  }
+}
+
+// ══ INIT ══
+initQ();
+ir(0);
+</script>
+</body>
+</html>
