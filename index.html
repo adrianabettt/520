@@ -3,11 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CPU & RAM </title>
+<title>CPU & RAM</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Arial,sans-serif;background:#f8f9fa;color:#1a1a1a;font-size:16px;line-height:1.6}
-
 .app{max-width:720px;margin:0 auto;padding:20px 16px 48px}
 
 /* TOPO */
@@ -19,20 +18,28 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f8f9fa;color:#1a1a1a;fo
 .fase{display:none;animation:fadeIn .3s ease}
 .fase.ativa{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
 .titulo-fase{font-size:20px;font-weight:600;color:#1a1a1a;margin-bottom:6px}
 .desc-fase{font-size:14px;color:#64748b;margin-bottom:20px;line-height:1.6}
 
-/* CARDS COMPONENTES */
+/* ══════════════════════════════
+   CARDS COMPONENTES COM IMAGEM REAL
+   ══════════════════════════════ */
 .comp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
 @media(max-width:500px){.comp-grid{grid-template-columns:1fr}}
-.comp-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+
+.comp-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:0;cursor:pointer;transition:border-color .2s,box-shadow .2s;overflow:hidden}
 .comp-card:hover{border-color:#94a3b8;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .comp-card.sel{box-shadow:0 2px 12px rgba(0,0,0,.08)}
 .comp-card.cpu.sel{border-color:#2563eb;background:#eff6ff}
 .comp-card.ram.sel{border-color:#059669;background:#ecfdf5}
 .comp-card.hd.sel{border-color:#15803d;background:#f0fdf4}
-.comp-icon{font-size:30px;margin-bottom:8px}
+
+/* FOTO DO COMPONENTE */
+.comp-foto{width:100%;height:100px;object-fit:cover;display:block;background:#f1f5f9}
+.comp-foto-wrap{width:100%;height:100px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.comp-foto-fallback{font-size:38px}/* exibido se imagem falhar */
+
+.comp-body{padding:12px 14px}
 .comp-nome{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
 .comp-desc{font-size:13px;color:#475569;line-height:1.5;display:none;margin-top:8px;padding-top:8px;border-top:1px solid #e2e8f0}
 .comp-card.sel .comp-desc{display:block}
@@ -46,15 +53,19 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f8f9fa;color:#1a1a1a;fo
 /* ANALOGIA */
 .analogia{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:20px}
 .analogia-titulo{font-size:11px;font-weight:600;letter-spacing:.8px;color:#94a3b8;margin-bottom:14px;text-transform:uppercase}
-.analogia-row{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center}
-.an-item{flex:1;min-width:130px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 10px;text-align:center}
-.an-icon{font-size:28px;margin-bottom:6px}
+.analogia-row{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;justify-content:center}
+.an-item{flex:1;min-width:130px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;text-align:center}
+/* Foto na analogia */
+.an-foto-wrap{width:100%;height:70px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.an-foto{width:100%;height:70px;object-fit:cover;display:block}
+.an-foto-fallback{font-size:26px}
+.an-body{padding:10px 8px}
 .an-comp{font-size:13px;font-weight:600;margin-bottom:2px}
 .an-eq{font-size:12px;color:#64748b;line-height:1.4}
 .an-cpu{color:#2563eb}
 .an-ram{color:#059669}
 .an-hd{color:#15803d}
-.an-arrow{font-size:18px;color:#94a3b8;padding:0 8px;flex-shrink:0}
+.an-arrow{font-size:18px;color:#94a3b8;padding:0 6px;flex-shrink:0;display:flex;align-items:center}
 
 /* BOTÃO */
 button{font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:600;padding:9px 20px;border-radius:8px;cursor:pointer;transition:all .15s;border:1.5px solid #e2e8f0;background:#fff;color:#1a1a1a}
@@ -69,6 +80,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 /* SIMULADOR */
 .sim-panel{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:12px}
 .sim-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+/* Ícone/imagem pequena no simulador */
+.sim-icon-wrap{width:32px;height:32px;border-radius:6px;overflow:hidden;flex-shrink:0;background:#e2e8f0;display:flex;align-items:center;justify-content:center}
+.sim-icon-img{width:32px;height:32px;object-fit:cover}
+.sim-icon-fallback{font-size:18px}
 .sim-label{font-size:12px;font-weight:600;color:#64748b;width:38px;flex-shrink:0}
 .sim-track{flex:1;background:#e2e8f0;border-radius:99px;height:10px;overflow:hidden}
 .sim-fill{height:100%;border-radius:99px;transition:width .5s ease}
@@ -76,16 +91,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .ram-fill{background:#059669}
 .cpu-fill.alto,.ram-fill.alto{background:#dc2626}
 .sim-val{font-size:13px;font-weight:600;width:36px;text-align:right;color:#1a1a1a;flex-shrink:0}
-
 .prog-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-
 .ram-tags-label{font-size:12px;color:#64748b;margin-bottom:6px}
 .ram-tags{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:10px;align-items:center}
 .ram-tag{font-size:12px;font-weight:600;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;border-radius:6px;padding:3px 10px;display:flex;align-items:center;gap:5px;animation:fadeIn .2s ease}
 .tag-rm{cursor:pointer;opacity:.6;font-size:11px;font-weight:700}
 .tag-rm:hover{opacity:1}
 .tag-vazio{font-size:12px;color:#94a3b8}
-
 .log{background:#0f172a;border-radius:8px;padding:10px 14px;font-size:12px;color:#4ade80;font-family:'Courier New',monospace;min-height:56px;max-height:80px;overflow-y:auto;line-height:1.8}
 .log-warn{color:#fbbf24}
 .log-err{color:#f87171}
@@ -99,8 +111,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .vm-btn-m{color:#dc2626;border-color:#fca5a5}
 .vm-btn-m:hover:not(:disabled){background:#fef2f2}
 .vm-status{font-size:12px;font-weight:600;margin-bottom:8px;min-height:18px}
-.vm-ok{color:#059669}
-.vm-no{color:#dc2626}
+.vm-ok{color:#059669}.vm-no{color:#dc2626}
 .vm-exp{font-size:13px;color:#475569;line-height:1.6;padding-top:10px;margin-top:10px;border-top:1px solid #f1f5f9;display:none}
 .vm-exp.show{display:block;animation:fadeIn .3s ease}
 
@@ -120,8 +131,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .q-fb.show{display:block;animation:fadeIn .25s ease}
 .q-fb.ok{background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7}
 .q-fb.no{background:#fef2f2;color:#7f1d1d;border:1px solid #fca5a5}
-
-/* PROGRESSO QUIZ */
 .prog-dots{display:flex;gap:5px;margin-bottom:16px}
 .prog-dot{height:4px;flex:1;border-radius:99px;background:#e2e8f0;transition:background .3s}
 .prog-dot.done{background:#059669}
@@ -141,82 +150,194 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <body>
 <div class="app">
 
-  <!-- TOPO -->
   <div class="topo">
     <span class="fase-badge" id="badgeFase">Fase 1 de 4</span>
     <span class="pontos-badge" id="badgePontos">0,0 pts</span>
   </div>
 
-  <!-- ═══════════════════════════════════ -->
-  <!-- FASE 1 — Explorar componentes      -->
-  <!-- ═══════════════════════════════════ -->
+  <!-- ══════════════════════════════════════════
+       FASE 1 — Explorar componentes
+       ══════════════════════════════════════════ -->
   <div class="fase ativa" id="fase1">
     <div class="titulo-fase">Conheça os componentes</div>
-    <div class="desc-fase">01 - Clique em cada componente para descobrir o que ele faz.</div>
+    <div class="desc-fase">01 — Clique em cada componente para descobrir o que ele faz.</div>
 
     <div class="comp-grid">
+
+      <!-- ─── CPU ─────────────────────────── -->
       <div class="comp-card cpu" id="cc-cpu" onclick="selecionarComp('cpu')">
-        <div class="comp-icon">🧠</div>
-        <div class="comp-nome">Processador</div>
-        <span class="tag tag-cpu">CPU</span>
-        <div class="comp-desc">É o <strong>cérebro</strong> do computador. Executa todos os cálculos e toma decisões para que os programas funcionem. Quanto mais potente, mais rápido tudo fica.</div>
+        <div class="comp-foto-wrap">
+          <!--
+            IMAGEM DA CPU
+            Troque o src abaixo pelo link da imagem real que você quiser.
+            Sugestão: foto de um processador Intel ou AMD aberto.
+          -->
+          <img class="comp-foto"
+            src="https://cdn.awsli.com.br/2500x2500/25/25449/produto/148177859/828b41ac05.jpg"
+            alt="Processador CPU"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="comp-foto-wrap" style="display:none"><span class="comp-foto-fallback">🧠</span></div>
+        </div>
+        <div class="comp-body">
+          <div class="comp-nome">Processador</div>
+          <span class="tag tag-cpu">CPU</span>
+          <div class="comp-desc">É o <strong>cérebro</strong> do computador. Executa todos os cálculos e toma decisões para que os programas funcionem. Quanto mais potente, mais rápido tudo fica.</div>
+        </div>
       </div>
+
+      <!-- ─── RAM ─────────────────────────── -->
       <div class="comp-card ram" id="cc-ram" onclick="selecionarComp('ram')">
-        <div class="comp-icon">⚡</div>
-        <div class="comp-nome">Memória RAM</div>
-        <span class="tag tag-ram">RAM</span>
-        <div class="comp-desc">É a <strong>memória de trabalho</strong> — rápida e temporária. Guarda os programas abertos agora para a CPU acessar. Ao desligar, tudo é apagado.</div>
+        <div class="comp-foto-wrap">
+          <!--
+            IMAGEM DA RAM
+            Troque o src abaixo pelo link da imagem real que você quiser.
+          -->
+          <img class="comp-foto"
+            src="https://png.pngtree.com/png-clipart/20250209/original/pngtree-modern-ram-stick-featuring-advanced-memory-chips-and-precise-circuit-layout-png-image_19124428.png"
+            alt="Memória RAM"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="comp-foto-wrap" style="display:none"><span class="comp-foto-fallback">⚡</span></div>
+        </div>
+        <div class="comp-body">
+          <div class="comp-nome">Memória RAM</div>
+          <span class="tag tag-ram">RAM</span>
+          <div class="comp-desc">É a <strong>memória de trabalho</strong> — rápida e temporária. Guarda os programas abertos agora para a CPU acessar. Ao desligar, tudo é apagado.</div>
+        </div>
       </div>
+
+      <!-- ─── HD/SSD ────────────────────── -->
       <div class="comp-card hd" id="cc-hd" onclick="selecionarComp('hd')">
-        <div class="comp-icon">🗄️</div>
-        <div class="comp-nome">HD / SSD</div>
-        <span class="tag tag-hd">Armazenamento</span>
-        <div class="comp-desc">É o <strong>depósito permanente</strong>. Guarda arquivos mesmo com o PC desligado. A CPU não usa o HD direto — carrega na RAM primeiro.</div>
+        <div class="comp-foto-wrap">
+          <!--
+            IMAGEM DO HD / SSD
+            Cole aqui o link de uma foto real de HD ou SSD.
+            Exemplo: src="https://SEU-LINK-AQUI.jpg"
+          -->
+          <img class="comp-foto"
+            src="https://www.microsafe.com.br/images/slide/produtos/00Y2473/00Y2473,01.jpg"
+            alt="HD Disco Rígido"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="comp-foto-wrap" style="display:none"><span class="comp-foto-fallback">🗄️</span></div>
+        </div>
+        <div class="comp-body">
+          <div class="comp-nome">HD / SSD</div>
+          <span class="tag tag-hd">Armazenamento</span>
+          <div class="comp-desc">É o <strong>depósito permanente</strong>. Guarda arquivos mesmo com o PC desligado. A CPU não usa o HD direto, carrega na RAM primeiro.</div>
+        </div>
       </div>
-    </div>
+
+    </div><!-- /comp-grid -->
 
     <div class="dica" id="dicaF1">💡 Clique nos três componentes para continuar.</div>
 
+    <!-- ANALOGIA COM IMAGENS -->
     <div class="analogia">
       <div class="analogia-titulo">Analogia do dia a dia</div>
       <div class="analogia-row">
+
         <div class="an-item">
-          <div class="an-icon">👨‍🍳</div>
-          <div class="an-comp an-cpu">CPU</div>
-          <div class="an-eq">O cozinheiro que prepara tudo</div>
+          <div class="an-foto-wrap">
+            <!--
+              FOTO DA ANALOGIA — CPU
+              Cole aqui o link de uma foto de cozinheiro, chef, ou similar.
+              Exemplo: src="https://SEU-LINK-AQUI.jpg"
+            -->
+            <img class="an-foto"
+              src="https://png.pngtree.com/png-vector/20240310/ourmid/pngtree-little-chef-vector-cute-illustration-png-image_11939239.png"
+              alt="CPU"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="an-foto-wrap" style="display:none"><span class="an-foto-fallback">🧠</span></div>
+          </div>
+          <div class="an-body">
+            <div class="an-comp an-cpu">CPU</div>
+            <div class="an-eq">O cozinheiro que prepara tudo</div>
+          </div>
         </div>
+
         <div class="an-arrow">→</div>
+
         <div class="an-item">
-          <div class="an-icon">🍳</div>
-          <div class="an-comp an-ram">RAM</div>
-          <div class="an-eq">A bancada — só o que está sendo usado agora</div>
+          <div class="an-foto-wrap">
+            <!--
+              FOTO DA ANALOGIA — RAM
+              Cole aqui o link de uma foto de bancada de cozinha ou mesa de trabalho.
+            -->
+            <img class="an-foto"
+              src="https://static.vecteezy.com/ti/vetor-gratis/p1/2160444-cena-cozinha-em-branco-com-geladeira-e-pia-gratis-vetor.jpg"
+              alt="RAM"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="an-foto-wrap" style="display:none"><span class="an-foto-fallback">⚡</span></div>
+          </div>
+          <div class="an-body">
+            <div class="an-comp an-ram">RAM</div>
+            <div class="an-eq">A bancada, tem só o que está sendo usado agora</div>
+          </div>
         </div>
+
         <div class="an-arrow">→</div>
+
         <div class="an-item">
-          <div class="an-icon">🏪</div>
-          <div class="an-comp an-hd">HD / SSD</div>
-          <div class="an-eq">O estoque com tudo guardado</div>
+          <div class="an-foto-wrap">
+            <!--
+              FOTO DA ANALOGIA — HD/SSD
+              Cole aqui o link de uma foto de depósito, prateleira ou armário.
+            -->
+            <img class="an-foto"
+              src="https://previews.123rf.com/images/axsimen/axsimen1712/axsimen171200025/91263157-canned-food-set-meal-preserved-in-a-metal-and-glass-container-standing-on-shelf-in-a-row-products.jpg"
+              alt="HD"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="an-foto-wrap" style="display:none"><span class="an-foto-fallback">🏪</span></div>
+          </div>
+          <div class="an-body">
+            <div class="an-comp an-hd">HD / SSD</div>
+            <div class="an-eq">O estoque com tudo guardado</div>
+          </div>
         </div>
-      </div>
-    </div>
+
+      </div><!-- /analogia-row -->
+    </div><!-- /analogia -->
 
     <button class="btn-primary btn-avancar" id="btnF1" onclick="irFase(2)" disabled>Próxima fase →</button>
   </div>
 
-  <!-- ═══════════════════════════════════ -->
-  <!-- FASE 2 — Simulador                 -->
-  <!-- ═══════════════════════════════════ -->
+  <!-- ══════════════════════════════════════════
+       FASE 2 — Simulador
+       ══════════════════════════════════════════ -->
   <div class="fase" id="fase2">
     <div class="titulo-fase">Simulador de memória</div>
-    <div class="desc-fase">02 - Clique sobre os programas e veja como a CPU e a RAM são usadas. Cada programa ocupa espaço na RAM e exige processamento da CPU.</div>
+    <div class="desc-fase">02 — Clique sobre os programas e veja como a CPU e a RAM são usadas.</div>
 
     <div class="sim-panel">
+      <!-- Linha CPU com ícone/imagem -->
       <div class="sim-row">
+        <div class="sim-icon-wrap">
+          <!--
+            ÍCONE/FOTO PEQUENA DA CPU NO SIMULADOR
+            src="https://SEU-LINK-AQUI.jpg"
+          -->
+          <img class="sim-icon-img"
+            src="https://cdn.awsli.com.br/2500x2500/25/25449/produto/148177859/828b41ac05.jpg"
+            alt="CPU"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <span class="sim-icon-fallback" style="display:none">🧠</span>
+        </div>
         <span class="sim-label">CPU</span>
         <div class="sim-track"><div class="sim-fill cpu-fill" id="bCpu" style="width:5%"></div></div>
         <span class="sim-val" id="vCpu">5%</span>
       </div>
+      <!-- Linha RAM com ícone/imagem -->
       <div class="sim-row" style="margin-bottom:0">
+        <div class="sim-icon-wrap">
+          <!--
+            ÍCONE/FOTO PEQUENA DA RAM NO SIMULADOR
+            src="https://SEU-LINK-AQUI.jpg"
+          -->
+          <img class="sim-icon-img"
+            src="https://png.pngtree.com/png-clipart/20250209/original/pngtree-modern-ram-stick-featuring-advanced-memory-chips-and-precise-circuit-layout-png-image_19124428.png"
+            alt="RAM"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <span class="sim-icon-fallback" style="display:none">⚡</span>
+        </div>
         <span class="sim-label">RAM</span>
         <div class="sim-track"><div class="sim-fill ram-fill" id="bRam" style="width:0%"></div></div>
         <span class="sim-val" id="vRam">0%</span>
@@ -233,34 +354,33 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
     <div class="ram-tags-label">Programas carregados na RAM:</div>
     <div class="ram-tags" id="ramTags"><span class="tag-vazio">nenhum programa aberto</span></div>
-
     <div class="log" id="logBox">> Sistema pronto. CPU ociosa. RAM disponível: 100%.<br></div>
 
     <button class="btn-primary btn-avancar" id="btnF2" onclick="irFase(3)" disabled>Próxima fase →</button>
   </div>
 
-  <!-- ═══════════════════════════════════ -->
-  <!-- FASE 3 — Verdade ou Mito           -->
-  <!-- ═══════════════════════════════════ -->
+  <!-- ══════════════════════════════════════════
+       FASE 3 — Verdade ou Mito
+       ══════════════════════════════════════════ -->
   <div class="fase" id="fase3">
     <div class="titulo-fase">Verdade ou mito?</div>
-    <div class="desc-fase">03 - Leia cada afirmação e escolha se é verdade ou mito. Cada acerto vale <strong>1 ponto</strong>.</div>
+    <div class="desc-fase">03 — Leia cada afirmação e escolha se é verdade ou mito. Cada acerto vale <strong>1 ponto</strong>.</div>
     <div id="vmArea"></div>
     <button class="btn-primary btn-avancar" id="btnF3" onclick="irFase(4)" disabled>Próxima fase →</button>
   </div>
 
-  <!-- ═══════════════════════════════════ -->
-  <!-- FASE 4 — Quiz                      -->
-  <!-- ═══════════════════════════════════ -->
+  <!-- ══════════════════════════════════════════
+       FASE 4 — Quiz
+       ══════════════════════════════════════════ -->
   <div class="fase" id="fase4">
     <div class="titulo-fase">Quiz final</div>
-    <div class="desc-fase">04 - Responda as perguntas. Cada acerto vale <strong>1 ponto</strong>.</div>
+    <div class="desc-fase">04 — Responda as perguntas. Cada acerto vale <strong>1 ponto</strong>.</div>
     <div class="prog-dots" id="qDots"></div>
     <div id="quizArea"></div>
     <div id="resultadoFinal" style="display:none"></div>
   </div>
 
-</div>
+</div><!-- /app -->
 
 <footer style="max-width:720px;margin:0 auto;padding:16px 16px 24px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e2e8f0;flex-wrap:wrap;gap:8px">
   <span style="font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#94a3b8">Atividade pedagógica</span>
@@ -281,19 +401,34 @@ var progData={
 };
 
 var vmItens=[
-  {t:"A CPU é responsável por executar os cálculos e decisões dos programas.",v:true,exp:"Correto! A CPU (Unidade Central de Processamento) é o cérebro do computador — todo processamento passa por ela."},
-  {t:"Os dados guardados na RAM permanecem salvos mesmo depois de desligar o computador.",v:false,exp:"Mito! A RAM é temporária: precisa de energia elétrica para manter as informações. Ao desligar, tudo é apagado. Por isso salvamos os arquivos no HD/SSD."},
-  {t:"Ter mais memória RAM pode fazer o computador abrir mais programas ao mesmo tempo sem travar.",v:true,exp:"Verdade! Mais RAM significa mais espaço na 'bancada de trabalho'. Sem RAM suficiente, o computador precisa usar o HD como memória extra, ficando muito mais lento."},
-  {t:"A CPU consegue usar os dados diretamente do HD, sem precisar da RAM.",v:false,exp:"Mito! O HD é muito mais lento que a RAM. O sistema operacional sempre carrega os dados do HD para a RAM antes de a CPU processar."},
-  {t:"RAM significa Memória de Acesso Aleatório (Random Access Memory).",v:true,exp:"Verdade! 'Aleatório' indica que qualquer posição da memória pode ser acessada diretamente com a mesma velocidade — o que a torna muito rápida."}
+  {t:"A CPU é responsável por executar os cálculos e decisões dos programas.",v:true,
+   exp:"Correto! A CPU (Unidade Central de Processamento) é o cérebro do computador — todo processamento passa por ela."},
+  {t:"Os dados guardados na RAM permanecem salvos mesmo depois de desligar o computador.",v:false,
+   exp:"Mito! A RAM é temporária: precisa de energia elétrica para manter as informações. Ao desligar, tudo é apagado. Por isso salvamos os arquivos no HD/SSD."},
+  {t:"Ter mais memória RAM pode fazer o computador abrir mais programas ao mesmo tempo sem travar.",v:true,
+   exp:"Verdade! Mais RAM significa mais espaço na 'bancada de trabalho'. Sem RAM suficiente, o computador precisa usar o HD como memória extra, ficando muito mais lento."},
+  {t:"A CPU consegue usar os dados diretamente do HD, sem precisar da RAM.",v:false,
+   exp:"Mito! O HD é muito mais lento que a RAM. O sistema operacional sempre carrega os dados do HD para a RAM antes de a CPU processar."},
+  {t:"RAM significa Memória de Acesso Aleatório (Random Access Memory).",v:true,
+   exp:"Verdade! 'Aleatório' indica que qualquer posição da memória pode ser acessada diretamente com a mesma velocidade — o que a torna muito rápida."}
 ];
 
 var perguntas=[
-  {p:"O que é a CPU?",d:"Pense no componente que faz o computador 'pensar'.",ops:["Onde os arquivos ficam guardados permanentemente","O componente que executa cálculos e decisões dos programas","A tela que exibe as imagens","O programa principal do computador"],r:1,fb:"A CPU (Unidade Central de Processamento) processa todas as instruções dos programas — ela é o cérebro da máquina."},
-  {p:"Para que serve a memória RAM?",d:"Pense em algo rápido e temporário, como uma bancada de trabalho.",ops:["Guardar arquivos permanentemente","Exibir imagens na tela","Armazenar temporariamente os programas em uso para a CPU acessar","Conectar o computador à internet"],r:2,fb:"A RAM é rápida e temporária: mantém os programas abertos para a CPU acessar na velocidade necessária. Ao desligar, é apagada."},
-  {p:"O que acontece com os dados da RAM quando o computador é desligado?",d:"RAM precisa de energia elétrica para manter as informações.",ops:["São copiados automaticamente para o HD","Ficam guardados e voltam na próxima vez","São apagados completamente","Vão para a nuvem automaticamente"],r:2,fb:"A RAM perde tudo ao desligar. Por isso é importante salvar os arquivos no HD/SSD antes de fechar o computador."},
-  {p:"Por que ter mais RAM pode deixar o computador mais rápido?",d:"Pense em quantos programas a 'bancada' consegue sustentar.",ops:["A internet fica mais rápida","A CPU opera em frequência maior","Mais programas ficam abertos ao mesmo tempo sem travar","As imagens ficam em maior resolução"],r:2,fb:"Com mais RAM, o sistema suporta mais programas abertos sem recorrer ao HD (mais lento). Isso evita travamentos."},
-  {p:"Qual é o caminho correto que um programa percorre ao ser aberto?",d:"A CPU precisa de velocidade — qual componente é mais lento?",ops:["RAM → CPU → HD","CPU → RAM → HD","HD / SSD → RAM → CPU","HD / SSD → CPU → RAM"],r:2,fb:"O sistema localiza o programa no HD/SSD, carrega na RAM (rápida) e então a CPU processa. A CPU nunca lê direto do HD — seria lento demais."}
+  {p:"O que é a CPU?",d:"Pense no componente que faz o computador 'pensar'.",
+   ops:["Onde os arquivos ficam guardados permanentemente","O componente que executa cálculos e decisões dos programas","A tela que exibe as imagens","O programa principal do computador"],
+   r:1,fb:"A CPU (Unidade Central de Processamento) processa todas as instruções dos programas — ela é o cérebro da máquina."},
+  {p:"Para que serve a memória RAM?",d:"Pense em algo rápido e temporário, como uma bancada de trabalho.",
+   ops:["Guardar arquivos permanentemente","Exibir imagens na tela","Armazenar temporariamente os programas em uso para a CPU acessar","Conectar o computador à internet"],
+   r:2,fb:"A RAM é rápida e temporária: mantém os programas abertos para a CPU acessar na velocidade necessária. Ao desligar, é apagada."},
+  {p:"O que acontece com os dados da RAM quando o computador é desligado?",d:"RAM precisa de energia elétrica para manter as informações.",
+   ops:["São copiados automaticamente para o HD","Ficam guardados e voltam na próxima vez","São apagados completamente","Vão para a nuvem automaticamente"],
+   r:2,fb:"A RAM perde tudo ao desligar. Por isso é importante salvar os arquivos no HD/SSD antes de fechar o computador."},
+  {p:"Por que ter mais RAM pode deixar o computador mais rápido?",d:"Pense em quantos programas a 'bancada' consegue sustentar.",
+   ops:["A internet fica mais rápida","A CPU opera em frequência maior","Mais programas ficam abertos ao mesmo tempo sem travar","As imagens ficam em maior resolução"],
+   r:2,fb:"Com mais RAM, o sistema suporta mais programas abertos sem recorrer ao HD (mais lento). Isso evita travamentos."},
+  {p:"Qual é o caminho correto que um programa percorre ao ser aberto?",d:"A CPU precisa de velocidade — qual componente é mais lento?",
+   ops:["RAM → CPU → HD","CPU → RAM → HD","HD / SSD → RAM → CPU","HD / SSD → CPU → RAM"],
+   r:2,fb:"O sistema localiza o programa no HD/SSD, carrega na RAM (rápida) e então a CPU processa. A CPU nunca lê direto do HD — seria lento demais."}
 ];
 
 function atualizarBadge(){
@@ -313,10 +448,9 @@ function irFase(n){
 /* FASE 1 */
 function selecionarComp(id){
   compVistos[id]=true;
-  var card=document.getElementById('cc-'+id);
-  card.classList.toggle('sel');
+  document.getElementById('cc-'+id).classList.toggle('sel');
   if(compVistos.cpu&&compVistos.ram&&compVistos.hd){
-    document.getElementById('dicaF1').textContent='Ótimo! Você explorou todos os componentes.';
+    document.getElementById('dicaF1').textContent='✅ Ótimo! Você explorou todos os componentes.';
     document.getElementById('btnF1').disabled=false;
   }
 }
@@ -379,9 +513,9 @@ function fecharTudo(){
 
 /* FASE 3 */
 function renderVM(){
-  var vmTotal=vmItens.length;
   document.getElementById('vmArea').innerHTML=vmItens.map(function(item,i){
-    return '<div class="vm-item" id="vm'+i+'"><div class="vm-status" id="vmSt'+i+'"></div>'
+    return '<div class="vm-item" id="vm'+i+'">'
+      +'<div class="vm-status" id="vmSt'+i+'"></div>'
       +'<div class="vm-texto">'+item.t+'</div>'
       +'<div class="vm-btns">'
       +'<button class="vm-btn-v" onclick="respVM('+i+',true)">✓ Verdade</button>'
@@ -427,8 +561,7 @@ function renderQuiz(){
     +'<div class="q-opts">'
     +q.ops.map(function(o,i){
       return '<button class="q-opt" onclick="respQ('+i+')"><span class="let">'+lets[i]+'</span>'+o+'</button>';
-    }).join('')
-    +'</div>'
+    }).join('')+'</div>'
     +'<div class="q-fb" id="qFb"></div>';
 }
 
